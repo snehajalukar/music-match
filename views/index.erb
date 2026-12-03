@@ -1,0 +1,72 @@
+<main class="home">
+  <h1 class="logo">Music <span>Match</span></h1>
+  <p class="tagline">get a mood · make a beat · share your creation </p>
+
+  <p id="message" class="message" hidden></p>
+
+  <!-- The front page is a hand-sketched DJ controller:
+       left deck = start a room, mixer screen = your name, right deck = join a room.
+       The pads are real: tap them to hear the drums. -->
+
+  <svg class="cables" viewBox="0 0 300 100" aria-hidden="true">
+    <path class="cable pink"   d="M115 100 V48 Q115 32 99 32 H86 Q76 32 76 22 V4" />
+    <path class="cable"        d="M150 100 V4" />
+    <path class="cable purple" d="M185 100 V48 Q185 32 201 32 H214 Q224 32 224 22 V4" />
+  </svg>
+
+  <div class="controller">
+    <section class="deck">
+      <div class="pads">
+        <% %w[kick kick snare snare hihat hihat openhat clap].each do |sound| %>
+          <button class="pad" data-sound="<%= sound %>" aria-label="Play <%= sound %>"></button>
+        <% end %>
+      </div>
+
+      <div class="platter">
+        <div class="grooves" aria-hidden="true"></div>
+        <div class="platter-label">
+          <h2>Start a room</h2>
+          <button id="create">Create</button>
+          <small>play with up to 6 friends</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="mixer">
+      <label class="name-display">
+        your name
+        <input id="name" maxlength="20" autocomplete="nickname" placeholder="DJ ...">
+      </label>
+      <div class="faders" aria-hidden="true">
+        <span style="--at: 35%"></span>
+        <span style="--at: 60%"></span>
+        <span style="--at: 20%"></span>
+      </div>
+      <div class="knobs" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="crossfader" aria-hidden="true"><span></span></div>
+    </section>
+
+    <section class="deck">
+      <div class="pads">
+        <% %w[tom tom clap clap cowbell cowbell openhat kick].each do |sound| %>
+          <button class="pad" data-sound="<%= sound %>" aria-label="Play <%= sound %>"></button>
+        <% end %>
+      </div>
+
+      <div class="platter">
+        <div class="grooves" aria-hidden="true"></div>
+        <div class="platter-label">
+          <h2>Join a room</h2>
+          <input id="code" class="code-input" maxlength="4" placeholder="CODE" aria-label="Invite code">
+          <button id="join">Join</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="/tokens.js"></script>
+<script src="/drums.js"></script>
+<script src="/home.js"></script>

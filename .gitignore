@@ -1,0 +1,4 @@
+.bundle/
+vendor/
+*.zip
+.DS_Store

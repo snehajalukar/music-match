@@ -1,0 +1,352 @@
+/* Music Match — one stylesheet for the whole game.
+   The look: pencil sketch on light paper, with pink and purple ink. */
+
+/* Two hand-drawn fonts, kept in public/fonts so the game works offline. */
+@font-face {
+  font-family: "Patrick Hand";
+  src: url("/fonts/patrick-hand.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Caveat";
+  src: url("/fonts/caveat-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --paper: #f5f4f7;
+  --card: #ffffff;
+  --ink: #2d2640;          /* sketch lines and body text */
+  --ink-soft: #8a829e;
+  --pink: #ff4f9a;
+  --pink-soft: #ffe3ef;
+  --purple: #7b3fe4;
+  --purple-soft: #eee6ff;
+  --cell: #efecf4;
+  --cell-downbeat: #e2dbef;
+
+  /* Uneven corners make boxes look hand-drawn. */
+  --wobbly: 14px 20px 16px 22px / 20px 14px 22px 16px;
+  --wobbly-big: 22px 34px 26px 38px / 34px 22px 38px 26px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: radial-gradient(#dcd7e5 1.2px, transparent 1.2px); /* dotted sketchbook paper */
+  background-size: 24px 24px;
+  font-family: "Patrick Hand", "Comic Sans MS", system-ui, sans-serif;
+  font-size: 1.15rem;
+  line-height: 1.45;
+}
+
+h1, h2, h3 {
+  font-family: "Caveat", "Patrick Hand", cursive;
+  color: var(--purple);
+  line-height: 1.1;
+  margin: 0;
+}
+h2 { font-size: 2rem; }
+h3 { font-size: 1.6rem; }
+.muted { color: var(--ink-soft); }
+
+/* ---- Buttons and inputs ---- */
+
+button {
+  font: inherit;
+  font-size: 1.2rem;
+  padding: 0.45rem 1.3rem;
+  background: var(--pink);
+  color: white;
+  border: 2.5px solid var(--ink);
+  border-radius: var(--wobbly);
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+button.secondary { background: var(--card); color: var(--purple); }
+
+input {
+  font: inherit;
+  padding: 0.4rem 0.75rem;
+  color: var(--ink);
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: var(--wobbly);
+}
+input:focus { outline: 3px solid var(--pink-soft); border-color: var(--pink); }
+
+.message {
+  display: inline-block;
+  background: var(--pink-soft);
+  border: 2px solid var(--pink);
+  border-radius: var(--wobbly);
+  padding: 0.4rem 1rem;
+}
+
+/* ---- Logo ---- */
+
+.logo {
+  font-family: "Caveat", cursive;
+  font-size: clamp(3.4rem, 9vw, 5.5rem);
+  color: var(--pink);
+  text-decoration: none;
+}
+.logo span { color: var(--purple); }
+.logo.small { font-size: 2.2rem; }
+
+/* ---- Front page: the DJ controller ---- */
+
+.home { max-width: 1080px; margin: 0 auto; padding: 1.5rem 1rem 3rem; text-align: center; }
+.tagline { color: var(--purple); font-size: 1.35rem; margin: 0 0 1rem; }
+
+.cables { display: block; width: 240px; margin: 0.5rem auto -4px; }
+.cable { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.cable.pink { stroke: var(--pink); }
+.cable.purple { stroke: var(--purple); }
+
+.controller {
+  display: grid;
+  grid-template-columns: 1fr minmax(170px, 220px) 1fr;
+  gap: 1.75rem;
+  padding: 1.75rem;
+  background: var(--card);
+  border: 3px solid var(--ink);
+  border-radius: var(--wobbly-big);
+  box-shadow: 8px 8px 0 var(--purple-soft);
+}
+
+.deck { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; }
+
+.pads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; width: 100%; max-width: 250px; }
+.pad {
+  aspect-ratio: 1.35;
+  padding: 0;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 5px 8px 6px 9px;
+  box-shadow: none;
+}
+.pad:hover { background: var(--pink-soft); transform: none; box-shadow: none; }
+.pad.lit, .pad:active { background: var(--pink); transform: none; box-shadow: none; }
+
+/* A jog wheel: an outer ring, spinning grooves, and a label in the middle. */
+.platter {
+  position: relative;
+  width: min(100%, 300px);
+  aspect-ratio: 1;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.grooves {
+  position: absolute;
+  inset: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 9px, var(--cell) 9px 11px);
+  animation: spin 12s linear infinite;
+}
+/* the curved marks on the record that show it spinning */
+.grooves::before, .grooves::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  border: 3px solid transparent;
+}
+.grooves::before { inset: 10px; border-top-color: var(--pink); }
+.grooves::after  { inset: 24px; border-bottom-color: var(--purple); }
+.platter:hover .grooves, .platter:focus-within .grooves { animation-duration: 2s; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.platter-label {
+  position: relative; /* sits on top of the spinning grooves */
+  width: 66%;
+  aspect-ratio: 1;
+  background: var(--card);
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+.platter-label h2 { font-size: 1.9rem; }
+.platter-label small { color: var(--ink-soft); font-size: 0.95rem; }
+.code-input {
+  width: 7.5rem;
+  text-align: center;
+  font-size: 1.4rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+
+.mixer { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; }
+.name-display {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.6rem;
+  text-align: left;
+  color: var(--purple);
+  background: var(--purple-soft);
+  border: 2.5px solid var(--ink);
+  border-radius: 8px 11px 7px 10px;
+}
+.name-display input { width: 100%; }
+
+.faders { display: flex; gap: 2.2rem; height: 130px; }
+.faders span { position: relative; width: 3px; background: var(--ink); border-radius: 2px; }
+.faders span::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: var(--at);
+  width: 26px;
+  height: 10px;
+  transform: translateX(-50%);
+  background: var(--card);
+  border: 2.5px solid var(--ink);
+  border-radius: 3px;
+}
+.knobs { display: flex; gap: 10px; }
+.knobs span { width: 18px; height: 18px; border: 2.5px solid var(--ink); border-radius: 50%; }
+.crossfader { position: relative; width: 100px; height: 3px; background: var(--ink); }
+.crossfader span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  background: var(--card);
+  border: 2.5px solid var(--ink);
+  border-radius: 3px;
+}
+
+/* On phones the controller stacks up: name first, then the two decks. */
+@media (max-width: 820px) {
+  .controller { grid-template-columns: 1fr; padding: 1.25rem; }
+  .mixer { order: -1; }
+  .faders, .knobs, .crossfader { display: none; }
+  .deck { gap: 1rem; }
+  .platter { width: min(100%, 270px); }
+  .platter-label h2 { font-size: 1.6rem; }
+}
+
+/* ---- Room page ---- */
+
+.room { max-width: 1000px; margin: 0 auto; padding: 0.75rem 1.25rem 3rem; }
+.room-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 1rem; }
+.room-code { letter-spacing: 0.15em; color: var(--pink); }
+.invite, .beat-card, .player-list li {
+  background: var(--card);
+  border: 2.5px solid var(--ink);
+  border-radius: var(--wobbly);
+}
+
+#lobby h2, #voting h2, #results h2 { margin-bottom: 0.75rem; }
+
+.invite { padding: 1rem 1.25rem; }
+.invite p { margin-top: 0; }
+.invite-row { display: flex; gap: 0.6rem; }
+.invite-row input { flex: 1; min-width: 0; }
+
+.player-list { list-style: none; padding: 0; display: grid; gap: 0.6rem; margin: 1.25rem 0; }
+.player-list li { padding: 0.5rem 1rem; }
+.player-list li.muted { background: none; border: 0; padding-top: 0; }
+
+/* ---- The studio (playing screen) ---- */
+
+.mood-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  font-size: 1.6rem;
+  color: white;
+  background: linear-gradient(90deg, var(--pink), var(--purple));
+  border: 3px solid var(--ink);
+  border-radius: var(--wobbly);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.mood-banner strong { font-family: "Caveat", cursive; font-size: 2.3rem; }
+.mood-word { text-transform: uppercase; }
+.timer { font-variant-numeric: tabular-nums; }
+.timer.hurry { display: inline-block; animation: pulse 0.5s infinite alternate; }
+@keyframes pulse { to { transform: scale(1.15); } }
+
+.studio { display: flex; gap: 1.25rem; margin-top: 1.25rem; align-items: flex-start; }
+.studio-main { flex: 1; min-width: 0; }
+
+.palette { display: flex; flex-direction: column; gap: 0.55rem; width: 145px; flex-shrink: 0; }
+.drum-tile {
+  padding: 0.4rem 0.75rem;
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  border-radius: var(--wobbly);
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: grab;
+  user-select: none;
+}
+.drum-tile.selected { outline: 3px dashed var(--purple); outline-offset: 3px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 4px;
+  padding: 0.6rem;
+  background: var(--card);
+  border: 2.5px solid var(--ink);
+  border-radius: var(--wobbly);
+}
+.cell {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  font-size: clamp(0.6rem, 2vw, 1.1rem);
+  background: var(--cell);
+  border-radius: 5px;
+  user-select: none;
+}
+.cell.downbeat { background: var(--cell-downbeat); } /* the first step of each beat is a bit darker */
+.grid.editable .cell { cursor: pointer; }
+.grid.editable .cell:hover { outline: 2px solid var(--purple); }
+.cell.drop-target { outline: 3px dashed var(--pink); }
+.cell.now { box-shadow: inset 0 0 0 3px var(--pink); }
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem; margin-top: 1rem; }
+.tempo { display: flex; align-items: center; gap: 0.5rem; color: var(--purple); }
+.tempo input { accent-color: var(--pink); padding: 0; border: 0; }
+.hint { font-size: 1rem; }
+
+/* ---- Voting and results ---- */
+
+.beat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin: 1rem 0 1.5rem; }
+.beat-card { padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem; box-shadow: 4px 4px 0 var(--purple-soft); }
+.grid.small { gap: 2px; padding: 0.4rem; border-width: 2px; background: var(--paper); }
+.grid.small .cell { border-radius: 3px; font-size: 0.55rem; background: var(--card); }
+.grid.small .cell.downbeat { background: var(--cell); }
+.vote-button.chosen { background: var(--purple); }
+.vote-total { margin: 0; font-family: "Caveat", cursive; font-size: 2rem; color: var(--pink); }
+
+@media (max-width: 640px) {
+  .studio { flex-direction: column; }
+  .palette { flex-direction: row; flex-wrap: wrap; width: auto; }
+  .drum-tile { padding: 0.25rem 0.55rem; font-size: 1rem; }
+  .grid { gap: 2px; padding: 0.4rem; }
+}
