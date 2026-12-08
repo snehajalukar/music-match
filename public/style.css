@@ -58,7 +58,7 @@ h3 { font-size: 1.6rem; }
 
 /* ---- Buttons and inputs ---- */
 
-button {
+button, .button {
   font: inherit;
   font-size: 1.2rem;
   padding: 0.45rem 1.3rem;
@@ -70,9 +70,11 @@ button {
   cursor: pointer;
   transition: transform 0.08s, box-shadow 0.08s;
 }
-button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
-button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
-button.secondary { background: var(--card); color: var(--purple); }
+button:hover, .button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+button:active, .button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+button.secondary, .button.secondary { background: var(--card); color: var(--purple); }
+button:disabled { opacity: 0.45; cursor: default; transform: none; box-shadow: 3px 3px 0 var(--ink); }
+.button { display: inline-block; text-decoration: none; }
 
 input {
   font: inherit;
@@ -184,6 +186,8 @@ input:focus { outline: 3px solid var(--pink-soft); border-color: var(--pink); }
 }
 .platter-label h2 { font-size: 1.9rem; }
 .platter-label small { color: var(--ink-soft); font-size: 0.95rem; }
+.freeplay-link { font-size: 1.1rem; }
+
 .code-input {
   width: 7.5rem;
   text-align: center;
@@ -251,6 +255,7 @@ input:focus { outline: 3px solid var(--pink-soft); border-color: var(--pink); }
 .room { max-width: 1000px; margin: 0 auto; padding: 0.75rem 1.25rem 3rem; }
 .room-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 1rem; }
 .room-code { letter-spacing: 0.15em; color: var(--pink); }
+.back-link { color: var(--purple); }
 .invite, .beat-card, .player-list li {
   background: var(--card);
   border: 2.5px solid var(--ink);
@@ -290,10 +295,12 @@ input:focus { outline: 3px solid var(--pink-soft); border-color: var(--pink); }
 .timer.hurry { display: inline-block; animation: pulse 0.5s infinite alternate; }
 @keyframes pulse { to { transform: scale(1.15); } }
 
-.studio { display: flex; gap: 1.25rem; margin-top: 1.25rem; align-items: flex-start; }
-.studio-main { flex: 1; min-width: 0; }
+.banner-right { display: flex; align-items: center; gap: 0.9rem; font-size: 1.2rem; }
+.banner-right .timer { font-size: 1.6rem; }
+.banner-right button { font-size: 1.05rem; padding: 0.3rem 1rem; }
 
-.palette { display: flex; flex-direction: column; gap: 0.55rem; width: 145px; flex-shrink: 0; }
+.studio { margin-top: 1.25rem; }
+.palette { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1rem; }
 .drum-tile {
   padding: 0.4rem 0.75rem;
   color: var(--ink);
@@ -324,7 +331,7 @@ input:focus { outline: 3px solid var(--pink-soft); border-color: var(--pink); }
   user-select: none;
 }
 .cell.downbeat { background: var(--cell-downbeat); } /* the first step of each beat is a bit darker */
-.grid.editable .cell { cursor: pointer; }
+.grid.editable .cell { cursor: pointer; aspect-ratio: 1.4; } /* a bit wider than tall, so 8 rows fit on a laptop screen */
 .grid.editable .cell:hover { outline: 2px solid var(--purple); }
 .cell.drop-target { outline: 3px dashed var(--pink); }
 .cell.now { box-shadow: inset 0 0 0 3px var(--pink); }
@@ -332,6 +339,7 @@ input:focus { outline: 3px solid var(--pink-soft); border-color: var(--pink); }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem; margin-top: 1rem; }
 .tempo { display: flex; align-items: center; gap: 0.5rem; color: var(--purple); }
 .tempo input { accent-color: var(--pink); padding: 0; border: 0; }
+
 .hint { font-size: 1rem; }
 
 /* ---- Voting and results ---- */
@@ -345,8 +353,7 @@ input:focus { outline: 3px solid var(--pink-soft); border-color: var(--pink); }
 .vote-total { margin: 0; font-family: "Caveat", cursive; font-size: 2rem; color: var(--pink); }
 
 @media (max-width: 640px) {
-  .studio { flex-direction: column; }
-  .palette { flex-direction: row; flex-wrap: wrap; width: auto; }
+  .grid.editable .cell { aspect-ratio: 1; } /* square on phones, so they're big enough to tap */
   .drum-tile { padding: 0.25rem 0.55rem; font-size: 1rem; }
   .grid { gap: 2px; padding: 0.4rem; }
 }

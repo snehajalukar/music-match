@@ -23,28 +23,14 @@
   <section id="playing" class="screen" hidden>
     <div class="mood-banner">
       <span>Make a <strong class="mood-word"></strong> beat!</span>
-      <span id="timer" class="timer"></span>
+      <span class="banner-right">
+        <span id="done-status"></span>
+        <button id="done" class="secondary">✓ I'm done</button>
+        <span id="timer" class="timer"></span>
+      </span>
     </div>
 
-    <div class="studio">
-      <div id="palette" class="palette"></div>
-      <div class="studio-main">
-        <div id="my-grid"></div>
-        <div class="controls">
-          <button id="play" data-label="▶ Play">▶ Play</button>
-          <label class="tempo">
-            Tempo
-            <input id="bpm" type="range" min="60" max="180" step="5">
-            <span id="bpm-value"></span> BPM
-          </label>
-          <button id="clear" class="secondary">Clear</button>
-        </div>
-        <p class="muted hint">
-          Drag drums onto the grid, or tap a drum and then tap squares.
-          Tap a filled square to remove it. Your beat saves as you go.
-        </p>
-      </div>
-    </div>
+    <%= erb :_studio, layout: false %>
   </section>
 
   <!-- 3. Voting: listen to everyone's beat and pick a favorite -->
@@ -65,4 +51,5 @@
 
 <script src="/tokens.js"></script>
 <script src="/drums.js"></script>
+<script src="/studio.js"></script>
 <script src="/game.js"></script>

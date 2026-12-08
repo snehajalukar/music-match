@@ -75,6 +75,11 @@ get "/" do
   erb :index
 end
 
+# Make beats alone, with no room or timer. It all runs in the browser.
+get "/freeplay" do
+  erb :freeplay
+end
+
 get "/rooms/:code" do
   @code = params[:code].upcase
   erb :room
@@ -120,6 +125,14 @@ post "/rooms/:code/beat" do
   game_action do
     room = find_room!
     room.save_beat(find_player!(room), body_params["beat"])
+    { ok: true }
+  end
+end
+
+post "/rooms/:code/done" do
+  game_action do
+    room = find_room!
+    room.set_done!(find_player!(room), body_params["done"] == true)
     { ok: true }
   end
 end

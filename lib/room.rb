@@ -1,6 +1,6 @@
 require "securerandom"
 
-# A Room is one game of Music Match: up to 4 players, one mood, one round.
+# A Room is one game of Music Match: up to 6 players, one mood, one round.
 #
 # Every room goes through these stages, in order:
 #
@@ -26,8 +26,12 @@ class Room
   }
 
   # The drum sounds a beat may use. public/drums.js knows how to play each one.
-  SOUNDS = %w[kick snare hihat openhat clap tom cowbell]
-  LANES  = 4   # rows in the beat grid
+  SOUNDS = %w[
+    kick snare hihat openhat clap tom cowbell bass shaker rim zap bell
+    moo quack boing airhorn burp whistle pop squeak boom wahwah
+  ]
+  MIN_LANES = 4   # a beat starts with 4 rows; "+ more rows" adds more,
+  MAX_LANES = 12  # up to 12 (these must match public/studio.js)
   STEPS  = 16  # columns in the beat grid (one bar of 16th notes)
   MIN_BPM, MAX_BPM = 60, 180
 
@@ -107,6 +111,19 @@ class Room
     @beats[player.id] = clean_beat(beat)
   end
 
+  # A player says they're finished (or changes their mind). When every
+  # player is done, the round ends early instead of waiting for the timer.
+  def set_done!(player, done)
+    raise GameError, "The round isn't on right now." unless stage == "playing"
+
+    if done
+      @done << player.id unless @done.include?(player.id)
+    else
+      @done.delete(player.id)
+    end
+    tick!
+  end
+
   def vote!(player, choice_id)
     raise GameError, "It's not time to vote." unless stage == "voting"
     raise GameError, "You can't vote for your own beat!" if choice_id == player.id
@@ -131,7 +148,7 @@ class Room
   def tick!
     players.reject!(&:idle?)
 
-    if stage == "playing" && Time.now >= @ends_at
+    if stage == "playing" && (Time.now >= @ends_at || everyone_done?)
       start_voting
     elsif stage == "voting" && (Time.now >= @ends_at || everyone_voted?)
       @stage = "results"
@@ -150,7 +167,7 @@ class Room
       you: viewer.id,
       host_id: host.id,
       max_players: MAX_PLAYERS,
-      players: players.map { |p| { id: p.id, name: p.name, has_voted: @votes.key?(p.id) } },
+      players: players.map { |p| { id: p.id, name: p.name, done: @done.include?(p.id), has_voted: @votes.key?(p.id) } },
       your_beat: @beats[viewer.id],
       your_vote: @votes[viewer.id],
       # Beats stay secret while the round is on, so nobody can peek.
@@ -166,6 +183,7 @@ class Room
     @ends_at = nil
     @beats = {}  # player id => { "bpm" => 100, "grid" => [[...16 cells], ...4 lanes] }
     @votes = {}  # voter's player id => the player id they voted for
+    @done = []   # ids of players who pressed "I'm done"
   end
 
   def start_voting
@@ -175,6 +193,10 @@ class Room
       @stage = "voting"
       @ends_at = Time.now + VOTING_SECONDS
     end
+  end
+
+  def everyone_done?
+    players.all? { |player| @done.include?(player.id) }
   end
 
   def everyone_voted?
@@ -199,7 +221,8 @@ class Room
     beat = {} unless beat.is_a?(Hash)
     lanes = beat["grid"].is_a?(Array) ? beat["grid"] : []
 
-    grid = Array.new(LANES) do |lane|
+    rows = lanes.size.clamp(MIN_LANES, MAX_LANES)
+    grid = Array.new(rows) do |lane|
       row = lanes[lane].is_a?(Array) ? lanes[lane] : []
       Array.new(STEPS) { |step| SOUNDS.include?(row[step]) ? row[step] : nil }
     end

@@ -14,10 +14,7 @@ class RoomTest < Minitest::Test
   end
 
   def test_room_holds_six_players_max
-    @room.add_player("Three")
-    @room.add_player("Four")
-    @room.add_player("Five")
-    @room.add_player("Six")
+    %w[Three Four Five Six].each { |name| @room.add_player(name) }
     error = assert_raises(Room::GameError) { @room.add_player("Seven") }
     assert_match "full", error.message
   end
@@ -42,13 +39,30 @@ class RoomTest < Minitest::Test
     assert_equal 180, beat["bpm"]
     assert_equal "kick", beat["grid"][0][0]
     assert_nil beat["grid"][0][1]
-    assert_equal [Room::LANES, Room::STEPS], [beat["grid"].size, beat["grid"][0].size]
+    assert_equal [Room::MIN_LANES, Room::STEPS], [beat["grid"].size, beat["grid"][0].size]
+  end
+
+  def test_beats_can_have_more_rows_up_to_a_limit
+    @room.start!(@host)
+    @room.save_beat(@host, { "bpm" => 100, "grid" => Array.new(6) { [] } })
+    assert_equal 6, @room.state_for(@host)[:your_beat]["grid"].size
+
+    @room.save_beat(@host, { "bpm" => 100, "grid" => Array.new(50) { [] } })
+    assert_equal Room::MAX_LANES, @room.state_for(@host)[:your_beat]["grid"].size
   end
 
   def test_beats_stay_secret_during_the_round
     @room.start!(@host)
     @room.save_beat(@guest, { "bpm" => 100, "grid" => [] })
     assert_empty @room.state_for(@host)[:beats]
+  end
+
+  def test_round_ends_early_when_everyone_is_done
+    @room.start!(@host)
+    @room.set_done!(@host, true)
+    assert_equal "playing", @room.stage  # Sam isn't done yet
+    @room.set_done!(@guest, true)
+    assert_equal "voting", @room.stage
   end
 
   def test_full_round
