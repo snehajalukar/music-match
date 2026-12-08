@@ -1,0 +1,19 @@
+<main class="room freeplay" data-moods="<%= Rack::Utils.escape_html(Room::MOODS.to_json) %>">
+  <header class="room-header">
+    <a href="/" class="logo small">Music <span>Match</span></a>
+    <a href="/" class="back-link">← back to the decks</a>
+  </header>
+
+  <div class="mood-banner">
+    <span>Freeplay: <strong id="freeplay-mood">anything goes</strong></span>
+    <span class="banner-right">
+      <button id="pick-mood" class="secondary">🎲 Give me a mood</button>
+    </span>
+  </div>
+
+  <%= erb :_studio, layout: false %>
+</main>
+
+<script src="/drums.js"></script>
+<script src="/studio.js"></script>
+<script src="/freeplay.js"></script>
